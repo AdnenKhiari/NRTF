@@ -16,7 +16,7 @@ venv/
 # Data
 server/data/
 ai_models/
-
+reteqfusion/data/
 # IDE
 .vscode/
 .idea/
