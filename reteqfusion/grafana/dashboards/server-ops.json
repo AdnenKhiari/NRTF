@@ -1,0 +1,81 @@
+{
+  "title": "Server Operations",
+  "uid": "reteq-server-ops",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": {"from": "now-3h", "to": "now"},
+  "panels": [
+    {
+      "id": 1, "type": "stat", "title": "MQTT Connected",
+      "gridPos": {"h": 4, "w": 4, "x": 0, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus-uid"},
+      "targets": [{"expr": "reteq_mqtt_connected", "legendFormat": "connected"}],
+      "fieldConfig": {"defaults": {"mappings": [{"options": {"0": {"text": "DOWN", "color": "red"}, "1": {"text": "UP", "color": "green"}}, "type": "value"}]}}
+    },
+    {
+      "id": 2, "type": "stat", "title": "MQTT Reconnects (1h)",
+      "gridPos": {"h": 4, "w": 4, "x": 4, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus-uid"},
+      "targets": [{"expr": "increase(reteq_mqtt_reconnects_total[1h])", "legendFormat": "reconnects"}]
+    },
+    {
+      "id": 3, "type": "stat", "title": "SSE Subscribers",
+      "gridPos": {"h": 4, "w": 4, "x": 8, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus-uid"},
+      "targets": [{"expr": "reteq_sse_active_subscribers", "legendFormat": "subscribers"}]
+    },
+    {
+      "id": 10, "type": "timeseries", "title": "Pipeline Throughput",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 4},
+      "datasource": {"type": "prometheus", "uid": "prometheus-uid"},
+      "targets": [
+        {"expr": "rate(reteq_pipeline_messages_total[1m]) * 60", "legendFormat": "msg/min"},
+        {"expr": "rate(reteq_mqtt_messages_received_total[1m]) * 60", "legendFormat": "mqtt recv/min"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "short"}}
+    },
+    {
+      "id": 11, "type": "timeseries", "title": "Pipeline Stage Duration (p99)",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 4},
+      "datasource": {"type": "prometheus", "uid": "prometheus-uid"},
+      "targets": [
+        {"expr": "histogram_quantile(0.99, rate(reteq_pipeline_stage_duration_seconds_bucket[5m]))", "legendFormat": "p99 {{stage}}"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "s"}}
+    },
+    {
+      "id": 12, "type": "timeseries", "title": "API HTTP Request Rate",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 12},
+      "datasource": {"type": "prometheus", "uid": "prometheus-uid"},
+      "targets": [
+        {"expr": "sum by (handler) (rate(http_requests_total[1m]))", "legendFormat": "{{handler}}"}
+      ]
+    },
+    {
+      "id": 13, "type": "timeseries", "title": "API Latency p95",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 12},
+      "datasource": {"type": "prometheus", "uid": "prometheus-uid"},
+      "targets": [
+        {"expr": "histogram_quantile(0.95, sum by (le, handler) (rate(http_request_duration_seconds_bucket[5m])))", "legendFormat": "p95 {{handler}}"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "s"}}
+    },
+    {
+      "id": 14, "type": "timeseries", "title": "Alerts Fired by Type",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 20},
+      "datasource": {"type": "prometheus", "uid": "prometheus-uid"},
+      "targets": [
+        {"expr": "sum by (alert_type, severity) (rate(reteq_alerts_fired_total[5m])) * 300", "legendFormat": "{{alert_type}} / {{severity}}"}
+      ]
+    },
+    {
+      "id": 15, "type": "timeseries", "title": "seq_id Gaps",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 20},
+      "datasource": {"type": "prometheus", "uid": "prometheus-uid"},
+      "targets": [
+        {"expr": "increase(reteq_seq_id_gaps_total[5m])", "legendFormat": "gaps (5m) {{device_id}}"}
+      ]
+    }
+  ]
+}

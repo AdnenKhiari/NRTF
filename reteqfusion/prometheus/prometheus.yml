@@ -1,0 +1,44 @@
+global:
+  scrape_interval:     15s
+  evaluation_interval: 15s
+  external_labels:
+    environment: "reteqfusion-local"
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+rule_files:
+  - "/etc/prometheus/alert_rules.yml"
+
+scrape_configs:
+
+  # ── FastAPI server metrics ────────────────────────────────
+  - job_name: "reteq-server"
+    static_configs:
+      - targets: ["server:8000"]
+    metrics_path: "/metrics"
+    scrape_interval: 15s
+
+  # ── EMQX metrics ─────────────────────────────────────────
+  # EMQX 5 exposes Prometheus metrics on the management API
+  - job_name: "emqx"
+    static_configs:
+      - targets: ["emqx:18083"]
+    metrics_path: "/api/v5/prometheus/stats"
+    basic_auth:
+      username: "admin"
+      password: "Admin@ReTeq1"
+    scrape_interval: 15s
+
+  # ── TimescaleDB / PostgreSQL exporter ─────────────────────
+  - job_name: "postgres"
+    static_configs:
+      - targets: ["postgres-exporter:9187"]
+    scrape_interval: 30s
+
+  # ── Prometheus self-monitoring ────────────────────────────
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]

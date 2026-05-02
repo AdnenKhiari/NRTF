@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:single-market-economy.ec.europa.eu)",
+      "WebFetch(domain:ec.europa.eu)",
+      "WebSearch",
+      "WebFetch(domain:data.europa.eu)",
+      "WebFetch(domain:github.com)",
+      "Bash(curl -s \"https://raw.githubusercontent.com/openfoodfacts/openbeautyfacts/develop/cosing/COSING_Ingredients-Fragrance.Inventory_v2.csv\" -o \"/Users/adnenkhiari/Downloads/COSING_Ingredients_Latest.csv\")",
+      "Bash(curl -s \"https://raw.githubusercontent.com/openfoodfacts/openbeautyfacts/develop/cosing/COSING_Annex.III_v2.csv\" -o \"/Users/adnenkhiari/Downloads/COSING_Annex_III_Latest.csv\")",
+      "Bash(ls -lh \"/Users/adnenkhiari/Downloads/COSING_Annex\"*)",
+      "WebFetch(domain:globalcosing.chemradar.com)",
+      "Bash(ls -lh \"/Users/adnenkhiari/Downloads/COSING\"*)",
+      "Bash(wc -l \"/Users/adnenkhiari/Downloads/COSING\"*)",
+      "WebFetch(domain:fr.openbeautyfacts.org)",
+      "Bash(curl -s \"https://static.openbeautyfacts.org/data/data-fields.txt\")",
+      "Bash(curl -s --range 0-2097152 \"https://static.openbeautyfacts.org/data/en.openbeautyfacts.org.products.csv.gz\" -o /tmp/obf_sample.csv.gz)",
+      "Bash(zcat /tmp/obf_sample.csv.gz)",
+      "Bash(curl -s \"https://static.openbeautyfacts.org/data/en.openbeautyfacts.org.products.csv.gz\" -I)",
+      "Bash(curl -L \"https://static.openbeautyfacts.org/data/en.openbeautyfacts.org.products.csv.gz\" -o \"/Users/adnenkhiari/Downloads/openbeautyfacts_products.csv.gz\" --progress-bar)",
+      "Bash(gunzip -k openbeautyfacts_products.csv.gz)",
+      "Bash(python3 -c ':*)",
+      "Bash(python3 -c \"import pandas; import rapidfuzz; print\\('OK'\\)\")",
+      "Bash(pip3 install:*)",
+      "Bash(python3 cosing_obf_analysis.py)"
+    ]
+  }
+}

@@ -1,0 +1,158 @@
+# ─────────────────────────────────────────────────────────────────
+#  ReTeqFusion — Prometheus Alerting Rules
+#  Evaluated by Prometheus → fired to Alertmanager → notifications
+# ─────────────────────────────────────────────────────────────────
+
+groups:
+  # ── Device Health Alerts ──────────────────────────────────────
+  - name: device_health
+    rules:
+      - alert: NoActiveDevices
+        expr: reteq_active_devices == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "No active IoT devices detected"
+          description: "No devices have sent data in the last 5 minutes."
+
+      - alert: HighMQTTReconnects
+        expr: rate(reteq_mqtt_reconnects_total[5m]) > 0.1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Frequent MQTT reconnections"
+          description: "MQTT client is reconnecting more than once every 10 seconds."
+
+      - alert: MQTTDisconnected
+        expr: reteq_mqtt_connected == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "MQTT client disconnected from EMQX"
+          description: "The server MQTT client has been disconnected for over 1 minute."
+
+  # ── Data Quality Alerts ───────────────────────────────────────
+  - name: data_quality
+    rules:
+      - alert: HighValidationFailureRate
+        expr: rate(reteq_validation_failures_total[5m]) > 1
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High sensor validation failure rate"
+          description: "More than 1 validation failure per second over the last 5 minutes for device {{ $labels.device_id }}, field {{ $labels.field }}."
+
+      - alert: SequenceGapBurst
+        expr: rate(reteq_seq_id_gaps_total[5m]) > 0.5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Frequent sequence ID gaps for device {{ $labels.device_id }}"
+          description: "Device {{ $labels.device_id }} is experiencing high packet loss (seq_id gaps)."
+
+  # ── Pipeline Alerts ───────────────────────────────────────────
+  - name: pipeline
+    rules:
+      - alert: PipelineErrorRate
+        expr: rate(reteq_pipeline_errors_total[5m]) > 0.1
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Pipeline stage errors detected"
+          description: "Stage {{ $labels.stage }} is producing errors at rate {{ $value }}/s."
+
+      - alert: PipelineStageSlow
+        expr: histogram_quantile(0.95, rate(reteq_pipeline_stage_duration_seconds_bucket[5m])) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Pipeline stage {{ $labels.stage }} is slow"
+          description: "95th percentile latency for {{ $labels.stage }} exceeds 500ms."
+
+      - alert: HighDeviceLatency
+        expr: histogram_quantile(0.95, rate(reteq_device_latency_milliseconds_bucket[5m])) > 5000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High device-to-server latency for {{ $labels.device_id }}"
+          description: "95th percentile latency exceeds 5 seconds for device {{ $labels.device_id }}."
+
+  # ── Anomaly & Alert Alerts ────────────────────────────────────
+  - name: anomaly_alerting
+    rules:
+      - alert: HighAnomalyRate
+        expr: rate(reteq_alerts_fired_total{alert_type="anomaly"}[10m]) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High anomaly alert rate"
+          description: "Anomaly alerts are firing at {{ $value }}/s over the last 10 minutes."
+
+      - alert: CriticalAlertBurst
+        expr: increase(reteq_alerts_fired_total{severity="critical"}[5m]) > 5
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Burst of critical alerts"
+          description: "More than 5 critical alerts fired in the last 5 minutes."
+
+  # ── AI Model Health ───────────────────────────────────────────
+  - name: ai_model
+    rules:
+      - alert: AIModelNotReady
+        expr: reteq_ai_model_ready{model_name="anomaly_detector"} == 0
+        for: 30m
+        labels:
+          severity: info
+        annotations:
+          summary: "AI anomaly detector model is not loaded"
+          description: "The anomaly detection model has not been trained or loaded for over 30 minutes."
+
+      - alert: AIModelStale
+        expr: (time() - reteq_ai_model_last_trained_timestamp) > 172800
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "AI model has not been retrained in over 48 hours"
+          description: "The anomaly detection model was last trained {{ $value | humanizeDuration }} ago."
+
+  # ── Infrastructure Alerts ─────────────────────────────────────
+  - name: infrastructure
+    rules:
+      - alert: ServerDown
+        expr: up{job="reteq-server"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "ReTeqFusion server is down"
+          description: "Prometheus cannot scrape the FastAPI server metrics endpoint."
+
+      - alert: EMQXDown
+        expr: up{job="emqx"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "EMQX broker is down"
+          description: "Prometheus cannot scrape the EMQX metrics endpoint."
+
+      - alert: PostgresDown
+        expr: up{job="postgres"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "TimescaleDB / PostgreSQL is down"
+          description: "Prometheus cannot scrape the Postgres exporter."

@@ -1,0 +1,269 @@
+{
+  "title": "IoT Live — Sensor Data",
+  "uid": "reteq-iot-live",
+  "schemaVersion": 39,
+  "version": 6,
+  "refresh": "10s",
+  "time": {"from": "now-1h", "to": "now"},
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {"type": "grafana", "uid": "-- Grafana --"},
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      },
+      {
+        "datasource": {"type": "postgres", "uid": "timescaledb-uid"},
+        "enable": true,
+        "hide": false,
+        "iconColor": "red",
+        "name": "Alert Events",
+        "rawQuery": true,
+        "rawSql": "SELECT created_at AS \"time\", message AS \"text\", ARRAY[severity, alert_type]::text[] AS \"tags\" FROM alert_events WHERE $__timeFilter(created_at) AND (device_id IN (${device_id:sqlstring}) OR device_id IS NULL) ORDER BY created_at",
+        "showIn": 0,
+        "titleFormat": "{{alert_type}}",
+        "type": "alert"
+      }
+    ]
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "device_id",
+        "type": "query",
+        "datasource": {"type": "postgres", "uid": "timescaledb-uid"},
+        "query": "SELECT device_id FROM devices ORDER BY last_seen DESC",
+        "refresh": 2,
+        "includeAll": true,
+        "multi": true,
+        "sort": 1,
+        "label": "Device"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1, "type": "stat", "title": "Active Devices",
+      "gridPos": {"h": 4, "w": 4, "x": 0, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus-uid"},
+      "targets": [{"expr": "reteq_active_devices", "legendFormat": "Active"}],
+      "options": {"colorMode": "background", "graphMode": "none"},
+      "fieldConfig": {"defaults": {"thresholds": {"steps": [{"color": "green", "value": 1}]}}}
+    },
+    {
+      "id": 2, "type": "stat", "title": "Messages / min",
+      "gridPos": {"h": 4, "w": 4, "x": 4, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus-uid"},
+      "targets": [{"expr": "rate(reteq_pipeline_messages_total[1m]) * 60", "legendFormat": "msg/min"}],
+      "options": {"colorMode": "value"}
+    },
+    {
+      "id": 3, "type": "stat", "title": "Validation Failures",
+      "gridPos": {"h": 4, "w": 4, "x": 8, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus-uid"},
+      "targets": [{"expr": "sum(increase(reteq_validation_failures_total[5m]))", "legendFormat": "failures (5m)"}],
+      "options": {"colorMode": "background"},
+      "fieldConfig": {"defaults": {"thresholds": {"steps": [{"color": "green", "value": 0}, {"color": "yellow", "value": 1}, {"color": "red", "value": 5}]}}}
+    },
+    {
+      "id": 4, "type": "stat", "title": "Alerts Fired (1h)",
+      "gridPos": {"h": 4, "w": 4, "x": 12, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus-uid"},
+      "targets": [{"expr": "sum(increase(reteq_alerts_fired_total[1h]))", "legendFormat": "alerts"}],
+      "options": {"colorMode": "background"},
+      "fieldConfig": {"defaults": {"thresholds": {"steps": [{"color": "green", "value": 0}, {"color": "orange", "value": 3}]}}}
+    },
+    {
+      "id": 10, "type": "timeseries", "title": "Gas Concentration (MQ-2)",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 4},
+      "datasource": {"type": "postgres", "uid": "timescaledb-uid"},
+      "targets": [{
+        "rawSql": "SELECT $__timeGroupAlias(ts, $__interval), avg(gas_pct) AS \"Gas %\", avg(gas_voltage_v) AS \"Voltage V\" FROM processed_readings WHERE $__timeFilter(ts) AND device_id IN (${device_id:sqlstring}) GROUP BY 1 ORDER BY 1",
+        "format": "time_series"
+      }],
+      "fieldConfig": {
+        "defaults": {"color": {"mode": "palette-classic"}},
+        "overrides": [
+          {"matcher": {"id": "byName", "options": "Gas %"}, "properties": [{"id": "unit", "value": "percent"}]},
+          {"matcher": {"id": "byName", "options": "Voltage V"}, "properties": [{"id": "unit", "value": "volt"}, {"id": "custom.axisPlacement", "value": "right"}]}
+        ]
+      },
+      "options": {"tooltip": {"mode": "multi"}}
+    },
+    {
+      "id": 11, "type": "timeseries", "title": "Gas Alarm & Sensor Resistance",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 4},
+      "datasource": {"type": "postgres", "uid": "timescaledb-uid"},
+      "targets": [{
+        "rawSql": "SELECT $__timeGroupAlias(ts, $__interval), avg(gas_rs_ohms) AS \"RS (Ohm)\", avg(CASE WHEN gas_alarm THEN 1 ELSE 0 END) AS \"Alarm Rate\" FROM processed_readings WHERE $__timeFilter(ts) AND device_id IN (${device_id:sqlstring}) GROUP BY 1 ORDER BY 1",
+        "format": "time_series"
+      }],
+      "fieldConfig": {
+        "defaults": {"color": {"mode": "palette-classic"}},
+        "overrides": [
+          {"matcher": {"id": "byName", "options": "RS (Ohm)"}, "properties": [{"id": "unit", "value": "ohm"}]},
+          {"matcher": {"id": "byName", "options": "Alarm Rate"}, "properties": [{"id": "unit", "value": "percentunit"}, {"id": "custom.axisPlacement", "value": "right"}]}
+        ]
+      }
+    },
+    {
+      "id": 12, "type": "timeseries", "title": "Temperature & Humidity",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 12},
+      "datasource": {"type": "postgres", "uid": "timescaledb-uid"},
+      "targets": [{
+        "rawSql": "SELECT $__timeGroupAlias(ts, $__interval), avg(temperature_c) AS \"Temp C\", avg(humidity_pct) AS \"Humidity %\" FROM processed_readings WHERE $__timeFilter(ts) AND device_id IN (${device_id:sqlstring}) GROUP BY 1 ORDER BY 1",
+        "format": "time_series"
+      }],
+      "fieldConfig": {
+        "defaults": {"color": {"mode": "palette-classic"}},
+        "overrides": [
+          {"matcher": {"id": "byName", "options": "Temp C"}, "properties": [{"id": "unit", "value": "celsius"}]},
+          {"matcher": {"id": "byName", "options": "Humidity %"}, "properties": [{"id": "unit", "value": "percent"}, {"id": "custom.axisPlacement", "value": "right"}]}
+        ]
+      }
+    },
+    {
+      "id": 13, "type": "timeseries", "title": "VOC Index (RS/R0 ratio)",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 12},
+      "datasource": {"type": "postgres", "uid": "timescaledb-uid"},
+      "targets": [{
+        "rawSql": "SELECT $__timeGroupAlias(ts, $__interval), avg(voc_index) AS \"VOC Index\" FROM processed_readings WHERE $__timeFilter(ts) AND device_id IN (${device_id:sqlstring}) GROUP BY 1 ORDER BY 1",
+        "format": "time_series"
+      }]
+    },
+    {
+      "id": 14, "type": "text", "title": "Pressure Monitoring — BMP280 Sensor Unavailable",
+      "description": "BMP280 barometric pressure sensor was planned but the hardware failed during integration (I2C not responding). Placeholder for future sensor replacement.",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 20},
+      "options": {
+        "mode": "markdown",
+        "content": "## \u26a0\ufe0f Pressure Monitoring — Sensor Unavailable\n\n**Sensor:** BMP280 (Barometric Pressure & Altitude)\n\n**Status:** Hardware failure — I2C device not responding on any pin configuration.\n\n**Planned metrics:**\n- `pressure_hpa` — Barometric pressure (300–1100 hPa)\n- `altitude_m` — Derived altitude (international barometric formula)\n\n**Next steps:** Replace BMP280 module and re-enable this panel.\n\n---\n*Panel reserved for pressure data visualization once hardware is replaced.*"
+      }
+    },
+    {
+      "id": 20, "type": "table", "title": "Device Status",
+      "gridPos": {"h": 6, "w": 24, "x": 0, "y": 28},
+      "datasource": {"type": "postgres", "uid": "timescaledb-uid"},
+      "targets": [{
+        "rawSql": "SELECT device_id, is_online, last_seen, message_count, gap_count FROM devices ORDER BY last_seen DESC",
+        "format": "table"
+      }],
+      "options": {"sortBy": [{"desc": true, "displayName": "last_seen"}]}
+    },
+    {
+      "id": 29, "type": "row", "title": "Alert Tracker",
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 34},
+      "collapsed": false
+    },
+    {
+      "id": 30, "type": "timeseries", "title": "Alert Firing Timeline",
+      "description": "Number of alerts fired per time bucket, broken down by severity. Red annotations mark individual alert events on all panels.",
+      "gridPos": {"h": 9, "w": 24, "x": 0, "y": 35},
+      "datasource": {"type": "postgres", "uid": "timescaledb-uid"},
+      "targets": [{
+        "rawSql": "SELECT time_bucket('$__interval', created_at) AS \"time\", COUNT(*) FILTER (WHERE severity = 'critical') AS \"Critical\", COUNT(*) FILTER (WHERE severity = 'warning') AS \"Warning\", COUNT(*) FILTER (WHERE severity = 'info') AS \"Info\" FROM alert_events WHERE $__timeFilter(created_at) AND (device_id IN (${device_id:sqlstring}) OR device_id IS NULL) GROUP BY 1 ORDER BY 1",
+        "format": "time_series"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "pointSize": 8,
+            "showPoints": "always",
+            "lineWidth": 2,
+            "stacking": {"mode": "normal", "group": "A"}
+          },
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {"id": "byName", "options": "Critical"},
+            "properties": [
+              {"id": "color", "value": {"fixedColor": "red", "mode": "fixed"}},
+              {"id": "custom.pointSize", "value": 10}
+            ]
+          },
+          {
+            "matcher": {"id": "byName", "options": "Warning"},
+            "properties": [{"id": "color", "value": {"fixedColor": "orange", "mode": "fixed"}}]
+          },
+          {
+            "matcher": {"id": "byName", "options": "Info"},
+            "properties": [{"id": "color", "value": {"fixedColor": "blue", "mode": "fixed"}}]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": {"mode": "multi"},
+        "legend": {"displayMode": "table", "placement": "bottom", "calcs": ["sum", "max"]}
+      }
+    },
+    {
+      "id": 31, "type": "table", "title": "Alert Events Log",
+      "description": "Immutable log of every alert fired by the alerting dispatcher within the selected time range.",
+      "gridPos": {"h": 10, "w": 24, "x": 0, "y": 44},
+      "datasource": {"type": "postgres", "uid": "timescaledb-uid"},
+      "targets": [{
+        "rawSql": "SELECT created_at AS \"Time\", COALESCE(device_id, '—') AS \"Device\", alert_type AS \"Type\", severity AS \"Severity\", message AS \"Message\" FROM alert_events WHERE $__timeFilter(created_at) AND (device_id IN (${device_id:sqlstring}) OR device_id IS NULL) ORDER BY created_at DESC LIMIT 500",
+        "format": "table"
+      }],
+      "fieldConfig": {
+        "overrides": [
+          {
+            "matcher": {"id": "byName", "options": "Severity"},
+            "properties": [
+              {
+                "id": "custom.displayMode",
+                "value": "color-background"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {"color": "blue",   "value": null},
+                    {"color": "orange", "value": null},
+                    {"color": "red",    "value": null}
+                  ]
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {"type": "value", "options": {"info":     {"color": "blue",   "index": 0}}},
+                  {"type": "value", "options": {"warning":  {"color": "orange", "index": 1}}},
+                  {"type": "value", "options": {"critical": {"color": "red",    "index": 2}}}
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {"id": "byName", "options": "Time"},
+            "properties": [{"id": "custom.width", "value": 180}]
+          },
+          {
+            "matcher": {"id": "byName", "options": "Device"},
+            "properties": [{"id": "custom.width", "value": 140}]
+          },
+          {
+            "matcher": {"id": "byName", "options": "Type"},
+            "properties": [{"id": "custom.width", "value": 140}]
+          },
+          {
+            "matcher": {"id": "byName", "options": "Severity"},
+            "properties": [{"id": "custom.width", "value": 100}]
+          }
+        ]
+      },
+      "options": {
+        "sortBy": [{"desc": true, "displayName": "Time"}],
+        "footer": {"show": true, "reducer": ["count"], "fields": ["Message"]}
+      }
+    }
+  ]
+}

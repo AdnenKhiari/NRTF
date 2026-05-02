@@ -1,0 +1,275 @@
+version: "3.9"
+
+# ─────────────────────────────────────────────
+#  ReTeqFusion — Full IoT Stack
+#  Services: EMQX · TimescaleDB · FastAPI · Prometheus · Grafana
+# ─────────────────────────────────────────────
+
+x-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+networks:
+  iot-net:
+    driver: bridge
+
+volumes:
+  timescaledb_data:
+  emqx_data:
+  emqx_log:
+  prometheus_data:
+  grafana_data:
+
+services:
+
+  # ──────────────────────────────
+  #  MQTT Broker — EMQX 5
+  # ──────────────────────────────
+  emqx:
+    image: emqx/emqx:5.7.1
+    container_name: reteq-emqx
+    restart: unless-stopped
+    networks: [iot-net]
+    ports:
+      - "1883:1883"    # MQTT (dev/plain — disabled in prod via emqx.conf)
+      - "8883:8883"    # MQTT over TLS
+      - "18083:18083"  # EMQX Dashboard + REST API
+    environment:
+      EMQX_NODE__NAME: "emqx@127.0.0.1"
+      EMQX_NODE__COOKIE: "${EMQX_NODE_COOKIE:-reteqfusion_cookie_secret}"
+      EMQX_DASHBOARD__DEFAULT_USERNAME: "admin"
+      EMQX_DASHBOARD__DEFAULT_PASSWORD: "${EMQX_DASHBOARD_PASS:-Admin@ReTeq1}"
+      # Expose Prometheus metrics endpoint (pull mode — no push gateway)
+      EMQX_PROMETHEUS__ENABLE: "true"
+    volumes:
+      - ./emqx/etc/emqx.conf:/opt/emqx/etc/emqx.conf:ro
+      - ./emqx/etc/acl.conf:/opt/emqx/etc/acl.conf:ro
+      - ./certs:/opt/emqx/etc/certs:ro
+      - emqx_data:/opt/emqx/data
+      - emqx_log:/opt/emqx/log
+    healthcheck:
+      test: ["CMD", "emqx", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    logging: *default-logging
+
+  # ──────────────────────────────
+  #  EMQX Setup — One-shot bootstrap
+  #  Creates: MQTT users, PostgreSQL bridge → TimescaleDB (Flow 1)
+  # ──────────────────────────────
+  emqx-setup:
+    image: python:3.12-slim
+    container_name: reteq-emqx-setup
+    restart: "no"
+    networks: [iot-net]
+    command: >
+      sh -c "pip install httpx --quiet && python /scripts/setup.py"
+    volumes:
+      - ./emqx/scripts:/scripts:ro
+    environment:
+      EMQX_API_URL: "http://emqx:18083/api/v5"
+      EMQX_API_USER: "admin"
+      EMQX_API_PASS: "${EMQX_DASHBOARD_PASS:-Admin@ReTeq1}"
+      TIMESCALEDB_HOST: "timescaledb"
+      TIMESCALEDB_DB: "${TIMESCALEDB_DB:-reteq}"
+      TIMESCALEDB_USER: "${TIMESCALEDB_USER:-reteq}"
+      TIMESCALEDB_PASS: "${TIMESCALEDB_PASS:-reteqpass}"
+      MQTT_SERVER_USER: "${MQTT_SERVER_USER:-reteq-server}"
+      MQTT_SERVER_PASS: "${MQTT_SERVER_PASS:-ServerPass@1}"
+      DEVICE_DEFAULT_PASS: "${DEVICE_DEFAULT_PASS:-DevicePass@1}"
+    depends_on:
+      emqx:
+        condition: service_healthy
+      timescaledb:
+        condition: service_healthy
+    logging: *default-logging
+
+  # ──────────────────────────────
+  #  Time-Series Database — TimescaleDB (PostgreSQL extension)
+  #  Stores: raw_readings (Flow 1, EMQX direct) + processed_readings (Flow 2, FastAPI)
+  # ──────────────────────────────
+  timescaledb:
+    image: timescale/timescaledb:latest-pg16
+    container_name: reteq-timescaledb
+    restart: unless-stopped
+    networks: [iot-net]
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: "${TIMESCALEDB_DB:-reteq}"
+      POSTGRES_USER: "${TIMESCALEDB_USER:-reteq}"
+      POSTGRES_PASSWORD: "${TIMESCALEDB_PASS:-reteqpass}"
+      # TimescaleDB telemetry off for local dev
+      TIMESCALEDB_TELEMETRY: "off"
+    volumes:
+      - timescaledb_data:/var/lib/postgresql/data
+      - ./timescaledb/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${TIMESCALEDB_USER:-reteq} -d ${TIMESCALEDB_DB:-reteq}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    logging: *default-logging
+
+  # ──────────────────────────────
+  #  IoT Server — FastAPI
+  #  Handles: Flow 2 (MQTT sub), REST API, SSE, alerting, background jobs, AI inference
+  # ──────────────────────────────
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: reteq-server
+    restart: unless-stopped
+    networks: [iot-net]
+    ports:
+      - "8000:8000"
+    environment:
+      # App
+      APP_ENV: "${APP_ENV:-development}"
+      DEBUG: "${DEBUG:-false}"
+      # MQTT (EMQX)
+      MQTT_HOST: "emqx"
+      MQTT_PORT: "8883"
+      MQTT_USER: "${MQTT_SERVER_USER:-reteq-server}"
+      MQTT_PASS: "${MQTT_SERVER_PASS:-ServerPass@1}"
+      MQTT_TLS_CA: "/certs/ca.crt"
+      MQTT_CLIENT_ID: "reteq-server-001"
+      # TimescaleDB
+      DB_HOST: "timescaledb"
+      DB_PORT: "5432"
+      DB_NAME: "${TIMESCALEDB_DB:-reteq}"
+      DB_USER: "${TIMESCALEDB_USER:-reteq}"
+      DB_PASS: "${TIMESCALEDB_PASS:-reteqpass}"
+      # Alerting
+      ALERT_WEBHOOK_URL: "${ALERT_WEBHOOK_URL:-}"
+      ALERT_DEVICE_OFFLINE_AFTER_SECONDS: "${ALERT_DEVICE_OFFLINE_AFTER_SECONDS:-300}"
+      # Jobs
+      KPI_JOB_INTERVAL_SECONDS: "300"
+      UPTIME_CHECK_INTERVAL_SECONDS: "300"
+      TRAINING_JOB_INTERVAL_HOURS: "24"
+    volumes:
+      - ./certs:/certs:ro
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+      emqx:
+        condition: service_healthy
+      emqx-setup:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health/ping"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    logging: *default-logging
+
+  # ──────────────────────────────
+  #  Prometheus — Metrics collection
+  #  Scrapes: FastAPI /metrics, EMQX, Postgres exporter
+  # ──────────────────────────────
+  prometheus:
+    image: prom/prometheus:v2.54.0
+    container_name: reteq-prometheus
+    restart: unless-stopped
+    networks: [iot-net]
+    ports:
+      - "9090:9090"
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=30d"
+      - "--web.enable-lifecycle"
+      - "--web.enable-admin-api"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alert_rules.yml:/etc/prometheus/alert_rules.yml:ro
+      - prometheus_data:/prometheus
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:9090/-/healthy"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    logging: *default-logging
+
+  # ──────────────────────────────
+  #  Alertmanager — Prometheus-native alert routing & notifications
+  #  Routes: webhook to FastAPI server, extensible to Slack/PagerDuty/email
+  # ──────────────────────────────
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    container_name: reteq-alertmanager
+    restart: unless-stopped
+    networks: [iot-net]
+    ports:
+      - "9093:9093"
+    command:
+      - "--config.file=/etc/alertmanager/alertmanager.yml"
+      - "--storage.path=/alertmanager"
+    volumes:
+      - ./prometheus/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    depends_on:
+      - prometheus
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:9093/-/healthy"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    logging: *default-logging
+
+  # ──────────────────────────────
+  #  Grafana — Visualization + Alerting
+  #  Datasources: TimescaleDB (sensor data) + Prometheus (ops metrics)
+  # ──────────────────────────────
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: reteq-grafana
+    restart: unless-stopped
+    networks: [iot-net]
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: "${GRAFANA_USER:-admin}"
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_PASS:-Admin@ReTeq1}"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      # Allow embedding dashboards in iframes (optional)
+      GF_SECURITY_ALLOW_EMBEDDING: "true"
+      # Postgres plugin uses standard PG driver
+      GF_INSTALL_PLUGINS: "grafana-clock-panel"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - timescaledb
+      - prometheus
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    logging: *default-logging
+
+  # ──────────────────────────────
+  #  Postgres Exporter — Exposes TimescaleDB metrics to Prometheus
+  # ──────────────────────────────
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.15.0
+    container_name: reteq-pg-exporter
+    restart: unless-stopped
+    networks: [iot-net]
+    ports:
+      - "9187:9187"
+    environment:
+      DATA_SOURCE_NAME: "postgresql://${TIMESCALEDB_USER:-reteq}:${TIMESCALEDB_PASS:-reteqpass}@timescaledb:5432/${TIMESCALEDB_DB:-reteq}?sslmode=disable"
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+    logging: *default-logging

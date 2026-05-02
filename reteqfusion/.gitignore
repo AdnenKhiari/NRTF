@@ -1,0 +1,25 @@
+# Secrets
+.env
+certs/*.key
+certs/*.crt
+certs/*.pem
+certs/*.srl
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# Data
+server/data/
+ai_models/
+
+# IDE
+.vscode/
+.idea/
+
+# Docker volumes (local)
+data/

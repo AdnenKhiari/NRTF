@@ -1,0 +1,6 @@
+# Never commit TLS keys or certificates
+*.key
+*.crt
+*.pem
+*.csr
+*.srl
