@@ -134,3 +134,26 @@ if [ "$ERRORS" -gt 0 ]; then
 fi
 echo -e "${GRN}All pre-flight checks passed.${NC}"
 echo ""
+
+# ── Excel ingestion DB prep (informational, non-blocking) ─────
+echo ""
+echo -e "${BLD}Excel ingestion DB preparation${NC}"
+echo "──────────────────────────────────────────────────────────"
+INGESTION_SETUP="$PROJECT_ROOT/data-ingestion/excel_ts/db_setup.py"
+if [ -f "$INGESTION_SETUP" ]; then
+    if command -v python3 &>/dev/null; then
+        if python3 - <<'PYEOF' 2>/dev/null
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath('.')),
+                                'data-ingestion', 'excel_ts'))
+PYEOF
+        :; fi
+        ok "db_setup.py found — run it before first ingestion:"
+        echo "       cd data-ingestion/excel_ts && python3 -c 'import db_setup; db_setup.ensure_tables()'"
+    else
+        warn "python3 not found — cannot validate db_setup.py."
+    fi
+else
+    warn "data-ingestion/excel_ts/db_setup.py not found."
+fi
+echo ""

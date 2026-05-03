@@ -1,0 +1,4386 @@
+{
+  "title": "Kilani Cogenération — Analyse Production",
+  "uid": "kilani-cogen-analytics",
+  "schemaVersion": 39,
+  "version": 5,
+  "refresh": "5m",
+  "time": {
+    "from": "now-18M",
+    "to": "now+2h"
+  },
+  "graphTooltip": 1,
+  "tags": [
+    "cogeneration",
+    "kilani",
+    "production"
+  ],
+  "timezone": "browser",
+  "fiscalYearStartMonth": 0,
+  "editable": true,
+  "liveNow": false,
+  "style": "dark",
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "templating": {
+    "list": [
+      {
+        "current": {},
+        "datasource": {
+          "type": "postgres",
+          "uid": "timescaledb-uid"
+        },
+        "definition": "SELECT DISTINCT machine_id FROM cogen_readings ORDER BY 1",
+        "hide": 0,
+        "includeAll": false,
+        "label": "Machine",
+        "multi": false,
+        "name": "machine_id",
+        "options": [],
+        "query": "SELECT DISTINCT machine_id FROM cogen_readings ORDER BY 1",
+        "refresh": 1,
+        "sort": 0,
+        "type": "query"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 100,
+      "type": "row",
+      "title": "Résumé Exécutif",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "panels": []
+    },
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Puissance Nette",
+      "description": "Dernière puissance électrique nette produite (kW)",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 1
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT ts AS \"time\", puissance_nette_kw AS \"Puissance Nette\" FROM cogen_readings WHERE $__timeFilter(ts) AND machine_id = '${machine_id}' AND puissance_nette_kw IS NOT NULL ORDER BY ts DESC LIMIT 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "orientation": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatt",
+          "decimals": 1,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 500
+              },
+              {
+                "color": "green",
+                "value": 900
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Débit Gaz Naturel",
+      "description": "Débit instantané du gaz naturel en Nm³/h",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 1
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT ts AS \"time\", gaz_debit_nm3h AS \"Débit Gaz\" FROM cogen_readings WHERE $__timeFilter(ts) AND machine_id = '${machine_id}' AND gaz_debit_nm3h IS NOT NULL ORDER BY ts DESC LIMIT 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "orientation": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:Nm³/h",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "purple",
+                "value": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Vitesse Moteur",
+      "description": "Vitesse de rotation du moteur en tr/min",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 1
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT ts AS \"time\", vitesse_rpm AS \"RPM\" FROM cogen_readings WHERE $__timeFilter(ts) AND machine_id = '${machine_id}' AND vitesse_rpm IS NOT NULL ORDER BY ts DESC LIMIT 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "orientation": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "rotrpm",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1400
+              },
+              {
+                "color": "green",
+                "value": 1490
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Facteur de Puissance",
+      "description": "Facteur de puissance (cos φ) — idéal ≥ 0.95",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 1
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT ts AS \"time\", facteur_puissance AS \"Cos φ\" FROM cogen_readings WHERE $__timeFilter(ts) AND machine_id = '${machine_id}' AND facteur_puissance IS NOT NULL ORDER BY ts DESC LIMIT 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "orientation": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 3,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.85
+              },
+              {
+                "color": "green",
+                "value": 0.95
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Rendement Total",
+      "description": "Rendement global cogenération (électrique + thermique)",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 1
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT ts AS \"time\", rendement_total_pct AS \"Rendement Total\" FROM cogen_readings WHERE $__timeFilter(ts) AND machine_id = '${machine_id}' AND rendement_total_pct IS NOT NULL ORDER BY ts DESC LIMIT 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "orientation": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 60
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "green",
+                "value": 80
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Tension Réseau",
+      "description": "Tension secteur en Volts",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 1
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT ts AS \"time\", voltage_v AS \"Tension\" FROM cogen_readings WHERE $__timeFilter(ts) AND machine_id = '${machine_id}' AND voltage_v IS NOT NULL ORDER BY ts DESC LIMIT 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "orientation": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "volt",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 360
+              },
+              {
+                "color": "green",
+                "value": 390
+              },
+              {
+                "color": "yellow",
+                "value": 420
+              },
+              {
+                "color": "red",
+                "value": 440
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 101,
+      "type": "row",
+      "title": "Production Électrique",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      },
+      "panels": []
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Puissance Électrique — Nette vs Brute (kW)",
+      "description": "Puissance nette = brute − auxiliaires. Écart = consommation interne de la centrale.",
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 6
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT $__timeGroupAlias(ts,$__interval,NULL), AVG(puissance_nette_kw) AS \"Puissance Nette (kW)\", AVG(puissance_brute_kw) AS \"Puissance Brute (kW)\" FROM cogen_readings WHERE $__timeFilter(ts) AND machine_id = '${machine_id}' GROUP BY 1 ORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatt",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "spanNulls": true,
+            "showPoints": "auto",
+            "pointSize": 4
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Puissance Nette (kW)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BF69"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Puissance Brute (kW)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max",
+            "last"
+          ]
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Courants de Phase (A)",
+      "description": "Courants des trois phases de l'alternateur en Ampères. Un déséquilibre > 5% est à surveiller.",
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 6
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT $__timeGroupAlias(ts,$__interval,NULL), AVG(courant_p1_a) AS \"Phase 1 (A)\", AVG(courant_p2_a) AS \"Phase 2 (A)\", AVG(courant_p3_a) AS \"Phase 3 (A)\" FROM cogen_readings WHERE $__timeFilter(ts) AND machine_id = '${machine_id}' GROUP BY 1 ORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "amp",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "spanNulls": true,
+            "showPoints": "auto",
+            "pointSize": 4
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Phase 1 (A)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F2CC0C"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Phase 2 (A)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF780A"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Phase 3 (A)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FA6400"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max",
+            "last"
+          ]
+        }
+      }
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Tension (V) & Facteur de Puissance",
+      "description": "Tension réseau et cos φ — axes indépendants. Un cos φ < 0.85 entraîne des pénalités STEG.",
+      "gridPos": {
+        "h": 5,
+        "w": 14,
+        "x": 0,
+        "y": 15
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT $__timeGroupAlias(ts,$__interval,NULL), AVG(voltage_v) AS \"Tension (V)\", AVG(facteur_puissance) AS \"Cos φ\" FROM cogen_readings WHERE $__timeFilter(ts) AND machine_id = '${machine_id}' GROUP BY 1 ORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "volt",
+          "decimals": 1,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "spanNulls": true,
+            "showPoints": "auto",
+            "pointSize": 3
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tension (V)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F2CC0C"
+                }
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "left"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cos φ"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 3
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Cos φ"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "min",
+            "last"
+          ]
+        }
+      }
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Énergie Réactive (kVArh)",
+      "description": "Énergie réactive cumulée de l'alternateur. Indicateur de charge inductive/capacitive.",
+      "gridPos": {
+        "h": 5,
+        "w": 10,
+        "x": 14,
+        "y": 15
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT $__timeGroupAlias(ts,$__interval,NULL), AVG(energie_reactive_kvarh) AS \"Énergie Réactive (kVArh)\" FROM cogen_readings WHERE $__timeFilter(ts) AND machine_id = '${machine_id}' GROUP BY 1 ORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:kVArh",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#8AB8FF"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "spanNulls": true,
+            "showPoints": "auto",
+            "pointSize": 3
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "last"
+          ]
+        }
+      }
+    },
+    {
+      "id": 102,
+      "type": "row",
+      "title": "Gaz Naturel & Moteur",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 20
+      },
+      "panels": []
+    },
+    {
+      "id": 20,
+      "type": "timeseries",
+      "title": "Débit Gaz Naturel (Nm³/h)",
+      "description": "Consommation instantanée du gaz naturel. Corrélée à la puissance produite et au rendement thermique.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 21
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT $__timeGroupAlias(ts,$__interval,NULL), AVG(gaz_debit_nm3h) AS \"Débit Gaz (Nm³/h)\" FROM cogen_readings WHERE $__timeFilter(ts) AND machine_id = '${machine_id}' GROUP BY 1 ORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:Nm³/h",
+          "decimals": 2,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#9966FF"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "spanNulls": true,
+            "showPoints": "auto",
+            "pointSize": 3
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max",
+            "last"
+          ]
+        }
+      }
+    },
+    {
+      "id": 21,
+      "type": "timeseries",
+      "title": "Vitesse Moteur (RPM) & Heures de Fonctionnement",
+      "description": "Régime moteur en tr/min (axe gauche) et compteur horaire cumulé (axe droit).",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 21
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT $__timeGroupAlias(ts,$__interval,NULL), AVG(vitesse_rpm) AS \"Vitesse (RPM)\", AVG(heure_fonctionnement) AS \"Heures fonctionnement\" FROM cogen_readings WHERE $__timeFilter(ts) AND machine_id = '${machine_id}' GROUP BY 1 ORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "rotrpm",
+          "decimals": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "spanNulls": true,
+            "showPoints": "auto",
+            "pointSize": 3
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Vitesse (RPM)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BF69"
+                }
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "left"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Heures fonctionnement"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix:h"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#B0C4DE"
+                }
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Heures (h)"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "last"
+          ]
+        }
+      }
+    },
+    {
+      "id": 103,
+      "type": "row",
+      "title": "Rendements Energétiques (%)",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 29
+      },
+      "panels": []
+    },
+    {
+      "id": 30,
+      "type": "timeseries",
+      "title": "Rendements — Électrique / Thermique / Total (%)",
+      "description": "Rendements instantanés de la cogénération. Le rendement total (électrique + thermique) représente l'efficacité globale de la conversion de l'énergie du gaz.",
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 30
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT $__timeGroupAlias(ts,$__interval,NULL), AVG(rendement_electrique_pct) AS \"Rendement Électrique (%)\", AVG(rendement_thermique_pct) AS \"Rendement Thermique (%)\", AVG(rendement_total_pct) AS \"Rendement Total (%)\" FROM cogen_readings WHERE $__timeFilter(ts) AND machine_id = '${machine_id}' GROUP BY 1 ORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "spanNulls": true,
+            "showPoints": "auto",
+            "pointSize": 3
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 60
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "green",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Rendement Électrique (%)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F2CC0C"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Rendement Thermique (%)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Rendement Total (%)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BF69"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 3
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "min",
+            "max",
+            "last"
+          ]
+        }
+      }
+    },
+    {
+      "id": 104,
+      "type": "row",
+      "title": "Circuit Eau Glacée",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 39
+      },
+      "panels": []
+    },
+    {
+      "id": 40,
+      "type": "timeseries",
+      "title": "Eau Glacée — Températures Entrée / Sortie (°C)",
+      "description": "Températures du circuit eau glacée — sondes TT02 (entrée) et TT01 (sortie). L'écart ΔT indique l'efficacité de la récupération de froid.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 40
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT $__timeGroupAlias(ts,$__interval,NULL), AVG(eau_glacee_temp_entree_c) AS \"T Entrée TT02 (°C)\", AVG(eau_glacee_temp_sortie_c) AS \"T Sortie TT01 (°C)\" FROM cogen_readings WHERE $__timeFilter(ts) AND machine_id = '${machine_id}' GROUP BY 1 ORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 1,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "spanNulls": true,
+            "showPoints": "auto",
+            "pointSize": 3
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "T Entrée TT02 (°C)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "T Sortie TT01 (°C)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#37872D"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "min",
+            "max",
+            "last"
+          ]
+        }
+      }
+    },
+    {
+      "id": 41,
+      "type": "timeseries",
+      "title": "Eau Glacée — Débit (m³/h) & Puissance (kW)",
+      "description": "Débit massique FM01 (axe gauche) et puissance frigorigène récupérée (axe droit).",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 40
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT $__timeGroupAlias(ts,$__interval,NULL), AVG(eau_glacee_debit_m3h) AS \"Débit FM01 (m³/h)\", AVG(eau_glacee_puissance_kw) AS \"Puissance Froide (kW)\" FROM cogen_readings WHERE $__timeFilter(ts) AND machine_id = '${machine_id}' GROUP BY 1 ORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:m³/h",
+          "decimals": 2,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "spanNulls": true,
+            "showPoints": "auto",
+            "pointSize": 3
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Débit FM01 (m³/h)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "left"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Puissance Froide (kW)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "kwatt"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#1F60C4"
+                }
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Puissance (kW)"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max",
+            "last"
+          ]
+        }
+      }
+    },
+    {
+      "id": 105,
+      "type": "row",
+      "title": "Récupération Eau Chaude",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 48
+      },
+      "panels": []
+    },
+    {
+      "id": 50,
+      "type": "timeseries",
+      "title": "Eau Chaude Récupération — Températures Entrée / Sortie (°C)",
+      "description": "Températures du circuit eau chaude récupérée — sondes TT04 (entrée moteur) et TT03 (sortie vers usage). ΔT reflète le transfert thermique.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 49
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT $__timeGroupAlias(ts,$__interval,NULL), AVG(eau_chaude_rec_temp_entree_c) AS \"T Entrée TT04 (°C)\", AVG(eau_chaude_rec_temp_sortie_c) AS \"T Sortie TT03 (°C)\" FROM cogen_readings WHERE $__timeFilter(ts) AND machine_id = '${machine_id}' GROUP BY 1 ORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 1,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "spanNulls": true,
+            "showPoints": "auto",
+            "pointSize": 3
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "T Entrée TT04 (°C)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "T Sortie TT03 (°C)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FA6400"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "min",
+            "max",
+            "last"
+          ]
+        }
+      }
+    },
+    {
+      "id": 51,
+      "type": "timeseries",
+      "title": "Eau Chaude Récupération — Débit (m³/h) & Puissance (kW)",
+      "description": "Débit massique FM02 et puissance thermique récupérée de l'eau d'échappement moteur.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 49
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT $__timeGroupAlias(ts,$__interval,NULL), AVG(eau_chaude_rec_debit_m3h) AS \"Débit FM02 (m³/h)\", AVG(eau_chaude_rec_puissance_kw) AS \"Puissance Thermique (kW)\" FROM cogen_readings WHERE $__timeFilter(ts) AND machine_id = '${machine_id}' GROUP BY 1 ORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:m³/h",
+          "decimals": 2,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "spanNulls": true,
+            "showPoints": "auto",
+            "pointSize": 3
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Débit FM02 (m³/h)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "left"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Puissance Thermique (kW)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "kwatt"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#C4162A"
+                }
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Puissance (kW)"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max",
+            "last"
+          ]
+        }
+      }
+    },
+    {
+      "id": 106,
+      "type": "row",
+      "title": "Circuit Alpha (Échangeur)",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 57
+      },
+      "panels": []
+    },
+    {
+      "id": 60,
+      "type": "timeseries",
+      "title": "Alpha — Températures : Entrée / Sortie / Consigne / Lecture (°C)",
+      "description": "Températures circuit Alpha — sondes TT09/TT10. Consigne vs Lecture indique la régulation du circuit.",
+      "gridPos": {
+        "h": 8,
+        "w": 14,
+        "x": 0,
+        "y": 58
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT $__timeGroupAlias(ts,$__interval,NULL), AVG(alpha_temp_entree_c) AS \"T Entrée TT09 (°C)\", AVG(alpha_temp_sortie_c) AS \"T Sortie TT10 (°C)\", AVG(alpha_consigne_temp_c) AS \"Consigne T (°C)\", AVG(alpha_lecture_temp_c) AS \"Lecture T (°C)\" FROM cogen_readings WHERE $__timeFilter(ts) AND machine_id = '${machine_id}' GROUP BY 1 ORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 1,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "spanNulls": true,
+            "showPoints": "auto",
+            "pointSize": 3
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "T Entrée TT09 (°C)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "T Sortie TT10 (°C)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Consigne T (°C)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF0000"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    8,
+                    4
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Lecture T (°C)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E0B400"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "last"
+          ]
+        }
+      }
+    },
+    {
+      "id": 61,
+      "type": "timeseries",
+      "title": "Alpha — Débit (m³/h) & Puissance (kW)",
+      "description": "Débit et puissance thermique du circuit Alpha.",
+      "gridPos": {
+        "h": 8,
+        "w": 10,
+        "x": 14,
+        "y": 58
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT $__timeGroupAlias(ts,$__interval,NULL), AVG(alpha_debit_m3h) AS \"Débit Alpha (m³/h)\", AVG(alpha_puissance_kw) AS \"Puissance Alpha (kW)\" FROM cogen_readings WHERE $__timeFilter(ts) AND machine_id = '${machine_id}' GROUP BY 1 ORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:m³/h",
+          "decimals": 2,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "spanNulls": true,
+            "showPoints": "auto",
+            "pointSize": 3
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Débit Alpha (m³/h)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#00C8FF"
+                }
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "left"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Puissance Alpha (kW)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "kwatt"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0066CC"
+                }
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Puissance (kW)"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max",
+            "last"
+          ]
+        }
+      }
+    },
+    {
+      "id": 107,
+      "type": "row",
+      "title": "Circuit Alpha Sanitaire (ECS)",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 66
+      },
+      "panels": []
+    },
+    {
+      "id": 70,
+      "type": "timeseries",
+      "title": "Alpha Sanitaire — Températures : Entrée / Sortie / Consigne / Lecture (°C)",
+      "description": "Températures Eau Chaude Sanitaire — sondes TT07/TT08. La consigne (pointillés) matérialise la régulation hygiénique anti-légionelle (≥ 60°C recommandé).",
+      "gridPos": {
+        "h": 8,
+        "w": 14,
+        "x": 0,
+        "y": 67
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT $__timeGroupAlias(ts,$__interval,NULL), AVG(alpha_san_temp_entree_c) AS \"T Entrée TT07 (°C)\", AVG(alpha_san_temp_sortie_c) AS \"T Sortie TT08 (°C)\", AVG(alpha_san_consigne_temp_c) AS \"Consigne T (°C)\", AVG(alpha_san_lecture_temp_c) AS \"Lecture T (°C)\" FROM cogen_readings WHERE $__timeFilter(ts) AND machine_id = '${machine_id}' GROUP BY 1 ORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 1,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "spanNulls": true,
+            "showPoints": "auto",
+            "pointSize": 3
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "T Entrée TT07 (°C)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "T Sortie TT08 (°C)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Consigne T (°C)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF0000"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    8,
+                    4
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Lecture T (°C)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E0B400"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "last"
+          ]
+        }
+      }
+    },
+    {
+      "id": 71,
+      "type": "timeseries",
+      "title": "Alpha Sanitaire — Débit (m³/h) & Puissance (kW)",
+      "description": "Débit ECS et puissance thermique sanitaire.",
+      "gridPos": {
+        "h": 8,
+        "w": 10,
+        "x": 14,
+        "y": 67
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT $__timeGroupAlias(ts,$__interval,NULL), AVG(alpha_san_debit_m3h) AS \"Débit San. (m³/h)\", AVG(alpha_san_puissance_kw) AS \"Puissance San. (kW)\" FROM cogen_readings WHERE $__timeFilter(ts) AND machine_id = '${machine_id}' GROUP BY 1 ORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:m³/h",
+          "decimals": 2,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "spanNulls": true,
+            "showPoints": "auto",
+            "pointSize": 3
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Débit San. (m³/h)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BF69"
+                }
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "left"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Puissance San. (kW)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "kwatt"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#37872D"
+                }
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Puissance (kW)"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max",
+            "last"
+          ]
+        }
+      }
+    },
+    {
+      "id": 108,
+      "type": "row",
+      "title": "Circuit Gamma (Échangeur)",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 75
+      },
+      "panels": []
+    },
+    {
+      "id": 80,
+      "type": "timeseries",
+      "title": "Gamma — Températures : Entrée / Sortie / Consigne / Lecture (°C)",
+      "description": "Températures circuit Gamma — sondes TT13/TT14. Consigne vs Lecture = efficacité de régulation.",
+      "gridPos": {
+        "h": 8,
+        "w": 14,
+        "x": 0,
+        "y": 76
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT $__timeGroupAlias(ts,$__interval,NULL), AVG(gamma_temp_entree_c) AS \"T Entrée TT13 (°C)\", AVG(gamma_temp_sortie_c) AS \"T Sortie TT14 (°C)\", AVG(gamma_consigne_temp_c) AS \"Consigne T (°C)\", AVG(gamma_lecture_temp_c) AS \"Lecture T (°C)\" FROM cogen_readings WHERE $__timeFilter(ts) AND machine_id = '${machine_id}' GROUP BY 1 ORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 1,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "spanNulls": true,
+            "showPoints": "auto",
+            "pointSize": 3
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "T Entrée TT13 (°C)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8AB8FF"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "T Sortie TT14 (°C)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF7383"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Consigne T (°C)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF0000"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    8,
+                    4
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Lecture T (°C)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FFAD00"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "last"
+          ]
+        }
+      }
+    },
+    {
+      "id": 81,
+      "type": "timeseries",
+      "title": "Gamma — Débit (m³/h) & Puissance (kW)",
+      "description": "Débit et puissance thermique du circuit Gamma.",
+      "gridPos": {
+        "h": 8,
+        "w": 10,
+        "x": 14,
+        "y": 76
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT $__timeGroupAlias(ts,$__interval,NULL), AVG(gamma_debit_m3h) AS \"Débit Gamma (m³/h)\", AVG(gamma_puissance_kw) AS \"Puissance Gamma (kW)\" FROM cogen_readings WHERE $__timeFilter(ts) AND machine_id = '${machine_id}' GROUP BY 1 ORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:m³/h",
+          "decimals": 2,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "spanNulls": true,
+            "showPoints": "auto",
+            "pointSize": 3
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Débit Gamma (m³/h)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#B877D9"
+                }
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "left"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Puissance Gamma (kW)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "kwatt"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#7436B3"
+                }
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Puissance (kW)"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max",
+            "last"
+          ]
+        }
+      }
+    },
+    {
+      "id": 109,
+      "type": "row",
+      "title": "Compteurs Énergétiques & Production Cumulée",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 84
+      },
+      "panels": []
+    },
+    {
+      "id": 90,
+      "type": "timeseries",
+      "title": "Échange Réseau STEG (kWh) — Positif / Négatif",
+      "description": "Énergie positive = injectée au réseau STEG. Énergie négative = soutirée du réseau. Reflète l'équilibre production/consommation.",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 85
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT $__timeGroupAlias(ts,$__interval,NULL), AVG(steg_energie_positive_kwh) AS \"STEG Énergie Positive (kWh)\", AVG(steg_energie_negative_kwh) AS \"STEG Énergie Négative (kWh)\" FROM cogen_readings WHERE $__timeFilter(ts) AND machine_id = '${machine_id}' GROUP BY 1 ORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatth",
+          "decimals": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "spanNulls": true,
+            "showPoints": "auto",
+            "pointSize": 3
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "STEG Énergie Positive (kWh)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BF69"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "STEG Énergie Négative (kWh)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#C4162A"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "last"
+          ]
+        }
+      }
+    },
+    {
+      "id": 91,
+      "type": "timeseries",
+      "title": "Production Électrique Totale (kWh) — Positive / Négative",
+      "description": "Compteurs cumulatifs de production électrique de l'alternateur. La courbe monotone croissante indique l'absence d'arrêt machine.",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 85
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT $__timeGroupAlias(ts,$__interval,NULL), AVG(production_energie_positive_kwh) AS \"Production Positive (kWh)\", AVG(production_energie_negative_kwh) AS \"Production Négative (kWh)\" FROM cogen_readings WHERE $__timeFilter(ts) AND machine_id = '${machine_id}' GROUP BY 1 ORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatth",
+          "decimals": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "spanNulls": true,
+            "showPoints": "auto",
+            "pointSize": 3
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Production Positive (kWh)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F2CC0C"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Production Négative (kWh)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "last"
+          ]
+        }
+      }
+    },
+    {
+      "id": 92,
+      "type": "timeseries",
+      "title": "Alternateur & Auxiliaires — Énergie Cumulée (kWh)",
+      "description": "Énergie cumulée de l'alternateur vs énergie consommée par les auxiliaires. L'écart représente la puissance nette livrée.",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 85
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT $__timeGroupAlias(ts,$__interval,NULL), AVG(energie_alternateur_kwh) AS \"Alternateur (kWh)\", AVG(energie_auxiliaire_kwh) AS \"Auxiliaires (kWh)\" FROM cogen_readings WHERE $__timeFilter(ts) AND machine_id = '${machine_id}' GROUP BY 1 ORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatth",
+          "decimals": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "spanNulls": true,
+            "showPoints": "auto",
+            "pointSize": 3
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Alternateur (kWh)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Auxiliaires (kWh)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E02F44"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "last"
+          ]
+        }
+      }
+    },
+    {
+      "id": 93,
+      "type": "timeseries",
+      "title": "Consommation Gaz Naturel Cumulée (Nm³)",
+      "description": "Compteur volumétrique cumulatif du gaz naturel consommé. La pente indique le débit moyen — une pente plus raide signale une consommation accrue.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 93
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT $__timeGroupAlias(ts,$__interval,NULL), AVG(gaz_consommation_nm3) AS \"Consommation Cumulée (Nm³)\" FROM cogen_readings WHERE $__timeFilter(ts) AND machine_id = '${machine_id}' GROUP BY 1 ORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:Nm³",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#9966FF"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "spanNulls": true,
+            "showPoints": "auto",
+            "pointSize": 3
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "last"
+          ]
+        }
+      }
+    },
+    {
+      "id": 94,
+      "type": "timeseries",
+      "title": "Énergies Thermiques Cumulées par Circuit (kWh)",
+      "description": "Énergies thermiques cumulées récupérées par chaque circuit : eau glacée, eau chaude récupération, Alpha, Alpha sanitaire, Gamma.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 93
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT $__timeGroupAlias(ts,$__interval,NULL), AVG(eau_glacee_energie_kwh) AS \"Eau Glacée (kWh)\", AVG(eau_chaude_rec_energie_kwh) AS \"Eau Chaude Rec. (kWh)\", AVG(alpha_san_energie_kwh) AS \"Alpha San. (kWh)\", AVG(alpha_energie_kwh) AS \"Alpha (kWh)\", AVG(gamma_energie_kwh) AS \"Gamma (kWh)\" FROM cogen_readings WHERE $__timeFilter(ts) AND machine_id = '${machine_id}' GROUP BY 1 ORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatth",
+          "decimals": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "spanNulls": true,
+            "showPoints": "auto",
+            "pointSize": 3
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Eau Glacée (kWh)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Eau Chaude Rec. (kWh)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Alpha San. (kWh)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BF69"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Alpha (kWh)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#00C8FF"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Gamma (kWh)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#B877D9"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "last"
+          ]
+        }
+      }
+    },
+    {
+      "id": 110,
+      "type": "row",
+      "title": "Détection d'Anomalies",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 101
+      },
+      "panels": []
+    },
+    {
+      "id": 111,
+      "type": "stat",
+      "title": "Anomalies Combinées",
+      "description": "Points anormaux détectés (union stat + IF) dans la période",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 102
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 10
+              },
+              {
+                "color": "red",
+                "value": 100
+              }
+            ]
+          },
+          "mappings": [],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "timescaledb-uid"
+          },
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(*) AS \"Anomalies\"\nFROM cogen_anomaly_scores\nWHERE machine_id = '$machine_id'\n  AND $__timeFilter(ts)\n  AND combined_anomaly = TRUE",
+          "format": "table",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 112,
+      "type": "stat",
+      "title": "Anomalies Statistiques (Z/IQR)",
+      "description": "Z-score > 3.5 ou hors IQR × 2.5",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 102
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 10
+              },
+              {
+                "color": "orange",
+                "value": 100
+              }
+            ]
+          },
+          "mappings": [],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "timescaledb-uid"
+          },
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(*) AS \"Stat\"\nFROM cogen_anomaly_scores\nWHERE machine_id = '$machine_id'\n  AND $__timeFilter(ts)\n  AND stat_anomaly = TRUE",
+          "format": "table",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 113,
+      "type": "stat",
+      "title": "Anomalies Isolation Forest",
+      "description": "Score IF < 0 (rolling 2000 pts ≈ 2 semaines)",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 102
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 5
+              },
+              {
+                "color": "red",
+                "value": 50
+              }
+            ]
+          },
+          "mappings": [],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "timescaledb-uid"
+          },
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(*) AS \"IF\"\nFROM cogen_anomaly_scores\nWHERE machine_id = '$machine_id'\n  AND $__timeFilter(ts)\n  AND if_anomaly = TRUE",
+          "format": "table",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 114,
+      "type": "stat",
+      "title": "Z-score Maximum",
+      "description": "Pire z-score dans la période",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 102
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 1,
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 4
+              },
+              {
+                "color": "red",
+                "value": 6
+              }
+            ]
+          },
+          "mappings": [],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "timescaledb-uid"
+          },
+          "rawQuery": true,
+          "rawSql": "SELECT ROUND(MAX(z_score_max)::numeric, 1) AS \"Max Z\"\nFROM cogen_anomaly_scores\nWHERE machine_id = '$machine_id'\n  AND $__timeFilter(ts)",
+          "format": "table",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 115,
+      "type": "stat",
+      "title": "Score IF Minimum",
+      "description": "Score IF le plus bas (plus négatif = plus anormal)",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 102
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 3,
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": -0.1
+              },
+              {
+                "color": "yellow",
+                "value": -0.05
+              },
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "mappings": [],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "timescaledb-uid"
+          },
+          "rawQuery": true,
+          "rawSql": "SELECT ROUND(MIN(if_score)::numeric, 4) AS \"Min IF\"\nFROM cogen_anomaly_scores\nWHERE machine_id = '$machine_id'\n  AND $__timeFilter(ts)\n  AND if_score IS NOT NULL",
+          "format": "table",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 116,
+      "type": "timeseries",
+      "title": "Scores d'Anomalie au Fil du Temps",
+      "description": "Z-score max (bleu, axe gauche) et score IF (orange, axe droit) par intervalle",
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 106
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "spanNulls": false,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "IF Score"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              },
+              {
+                "id": "min",
+                "value": -0.5
+              },
+              {
+                "id": "max",
+                "value": 0.5
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Z-Score Max"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              },
+              {
+                "id": "min",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "timescaledb-uid"
+          },
+          "rawQuery": true,
+          "rawSql": "SELECT $__timeGroup(ts,$__interval) AS time, AVG(z_score_max) AS \"Z-Score Max\"\nFROM cogen_anomaly_scores\nWHERE machine_id='$machine_id' AND $__timeFilter(ts)\nGROUP BY 1 ORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "timescaledb-uid"
+          },
+          "rawQuery": true,
+          "rawSql": "SELECT $__timeGroup(ts,$__interval) AS time, AVG(if_score) AS \"IF Score\"\nFROM cogen_anomaly_scores\nWHERE machine_id='$machine_id' AND $__timeFilter(ts) AND if_score IS NOT NULL\nGROUP BY 1 ORDER BY 1",
+          "format": "time_series",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 117,
+      "type": "bargauge",
+      "title": "Capteurs les Plus Signalés — Alertes Statistiques",
+      "description": "Nombre d'alertes par capteur (Z-score > 3.5 ou hors IQR×2.5)",
+      "gridPos": {
+        "h": 12,
+        "w": 8,
+        "x": 0,
+        "y": 126
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "options": {
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "sum"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "displayMode": "gradient",
+        "valueMode": "color",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "showUnfilled": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 500
+              },
+              {
+                "color": "orange",
+                "value": 1000
+              },
+              {
+                "color": "red",
+                "value": 2000
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "timescaledb-uid"
+          },
+          "rawQuery": true,
+          "format": "table",
+          "refId": "A",
+          "rawSql": "SELECT feature AS \"metric\", COUNT(*) AS \"value\"\nFROM cogen_anomaly_scores\nCROSS JOIN LATERAL unnest(flagged_features) AS feature\nWHERE machine_id = '$machine_id'\n  AND $__timeFilter(ts)\nGROUP BY feature\nORDER BY COUNT(*) DESC\nLIMIT 20"
+        }
+      ]
+    },
+    {
+      "id": 119,
+      "type": "timeseries",
+      "title": "Alertes par Capteur au Fil du Temps (Top 8)",
+      "description": "Nombre d'alertes statistiques par capteur par intervalle de temps. Chaque courbe = un capteur. Permet de voir QUAND chaque capteur dérive.",
+      "gridPos": {
+        "h": 12,
+        "w": 16,
+        "x": 8,
+        "y": 126
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "sum",
+            "max"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "spanNulls": true,
+            "showPoints": "never"
+          },
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "timescaledb-uid"
+          },
+          "rawQuery": true,
+          "format": "time_series",
+          "refId": "A",
+          "rawSql": "SELECT $__timeGroup(ts,$__interval, 0) AS time,\n  COUNT(*) FILTER (WHERE 'gamma_debit_m3h' = ANY(flagged_features))           AS \"Gamma Débit (m³/h)\",\n  COUNT(*) FILTER (WHERE 'facteur_puissance' = ANY(flagged_features))         AS \"Facteur de Puissance\",\n  COUNT(*) FILTER (WHERE 'eau_chaude_rec_temp_entree_c' = ANY(flagged_features)) AS \"Eau Chaude Rec. T°E\",\n  COUNT(*) FILTER (WHERE 'eau_glacee_debit_m3h' = ANY(flagged_features))      AS \"Eau Glacée Débit\",\n  COUNT(*) FILTER (WHERE 'alpha_debit_m3h' = ANY(flagged_features))           AS \"Alpha Débit\",\n  COUNT(*) FILTER (WHERE 'alpha_san_debit_m3h' = ANY(flagged_features))       AS \"Alpha San. Débit\",\n  COUNT(*) FILTER (WHERE 'eau_glacee_temp_entree_c' = ANY(flagged_features))  AS \"Eau Glacée T°E\",\n  COUNT(*) FILTER (WHERE 'vitesse_rpm' = ANY(flagged_features))               AS \"Vitesse (RPM)\"\nFROM cogen_anomaly_scores\nWHERE machine_id = '$machine_id'\n  AND $__timeFilter(ts)\nGROUP BY 1\nORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 118,
+      "type": "table",
+      "title": "Valeurs Capteurs aux Points d'Anomalie",
+      "description": "Valeurs réelles des capteurs pour les points détectés comme anormaux. Permet de voir ce qui était hors-norme au moment de l'alerte.",
+      "gridPos": {
+        "h": 14,
+        "w": 24,
+        "x": 0,
+        "y": 138
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "options": {
+        "sortBy": [
+          {
+            "displayName": "Z-Score",
+            "desc": true
+          }
+        ],
+        "footer": {
+          "show": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ts"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Horodatage"
+              },
+              {
+                "id": "custom.width",
+                "value": 170
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "z_score"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Z-Score"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 80
+              },
+              {
+                "id": "custom.displayMode",
+                "value": "color-background"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "yellow",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 5
+                    },
+                    {
+                      "color": "red",
+                      "value": 7
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "if_score"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "IF Score"
+              },
+              {
+                "id": "decimals",
+                "value": 3
+              },
+              {
+                "id": "custom.width",
+                "value": 80
+              },
+              {
+                "id": "custom.displayMode",
+                "value": "color-background"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": -0.1
+                    },
+                    {
+                      "color": "yellow",
+                      "value": -0.02
+                    },
+                    {
+                      "color": "green",
+                      "value": 0.05
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "flagged_features"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Capteurs Alarmés"
+              },
+              {
+                "id": "custom.width",
+                "value": 340
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "stat"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Stat"
+              },
+              {
+                "id": "custom.width",
+                "value": 40
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "if_anom"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "IF"
+              },
+              {
+                "id": "custom.width",
+                "value": 40
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "timescaledb-uid"
+          },
+          "rawQuery": true,
+          "format": "table",
+          "refId": "A",
+          "rawSql": "SELECT\n  a.ts,\n  array_to_string(a.flagged_features, ' | ') AS flagged_features,\n  ROUND(a.z_score_max::numeric, 1)           AS z_score,\n  ROUND(a.if_score::numeric, 3)              AS if_score,\n  a.stat_anomaly                             AS stat,\n  a.if_anomaly                               AS if_anom,\n  -- Key sensor values at this timestamp:\n  ROUND(r.puissance_nette_kw::numeric, 1)    AS \"Puiss. Nette (kW)\",\n  ROUND(r.vitesse_rpm::numeric, 0)           AS \"Vitesse (RPM)\",\n  ROUND(r.facteur_puissance::numeric, 3)     AS \"Facteur Puiss.\",\n  ROUND(r.gaz_debit_nm3h::numeric, 1)        AS \"Gaz (Nm³/h)\",\n  ROUND(r.gamma_debit_m3h::numeric, 1)       AS \"Gamma Débit\",\n  ROUND(r.eau_glacee_debit_m3h::numeric, 1)  AS \"EG Débit\",\n  ROUND(r.alpha_debit_m3h::numeric, 1)       AS \"Alpha Débit\",\n  ROUND(r.rendement_electrique_pct::numeric, 1) AS \"η Élec (%)\"\nFROM cogen_anomaly_scores a\nJOIN cogen_readings r ON r.ts = a.ts AND r.machine_id = a.machine_id\nWHERE a.machine_id = '$machine_id'\n  AND $__timeFilter(a.ts)\n  AND a.combined_anomaly = TRUE\nORDER BY a.z_score_max DESC\nLIMIT 200"
+        }
+      ]
+    },
+    {
+      "id": 120,
+      "type": "timeseries",
+      "title": "Capteur vs Anomalie — Gamma Débit m³/h",
+      "description": "Valeur brute du capteur (bleu) avec les points d'anomalie surlignés en rouge. Un point rouge = alerte statistique sur ce capteur à cet instant.",
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 152
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "spanNulls": false,
+            "showPoints": "never"
+          },
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Anomalie"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              },
+              {
+                "id": "custom.pointSize",
+                "value": 6
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "always"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "timescaledb-uid"
+          },
+          "rawQuery": true,
+          "format": "time_series",
+          "refId": "A",
+          "rawSql": "SELECT\n  r.ts AS time,\n  r.gamma_debit_m3h                                                         AS \"Gamma Débit (m³/h)\",\n  CASE WHEN a.stat_anomaly AND 'gamma_debit_m3h' = ANY(a.flagged_features)\n       THEN r.gamma_debit_m3h END                                           AS \"Anomalie\"\nFROM cogen_readings r\nLEFT JOIN cogen_anomaly_scores a ON a.ts = r.ts AND a.machine_id = r.machine_id\nWHERE r.machine_id = '$machine_id'\n  AND $__timeFilter(r.ts)\nORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 121,
+      "type": "timeseries",
+      "title": "Capteur vs Anomalie — Facteur de Puissance",
+      "description": "Facteur de puissance (cos φ) brut avec ponits d'anomalie en rouge.",
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 152
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "spanNulls": false,
+            "showPoints": "never"
+          },
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Anomalie"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              },
+              {
+                "id": "custom.pointSize",
+                "value": 6
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "always"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "timescaledb-uid"
+          },
+          "rawQuery": true,
+          "format": "time_series",
+          "refId": "A",
+          "rawSql": "SELECT\n  r.ts AS time,\n  r.facteur_puissance                                                           AS \"Facteur Puissance\",\n  CASE WHEN a.stat_anomaly AND 'facteur_puissance' = ANY(a.flagged_features)\n       THEN r.facteur_puissance END                                             AS \"Anomalie\"\nFROM cogen_readings r\nLEFT JOIN cogen_anomaly_scores a ON a.ts = r.ts AND a.machine_id = r.machine_id\nWHERE r.machine_id = '$machine_id'\n  AND $__timeFilter(r.ts)\nORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 122,
+      "type": "timeseries",
+      "title": "Capteur vs Anomalie — Eau Glacée Débit (m³/h)",
+      "description": "Débit eau glacée brut avec points d'anomalie en rouge.",
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 161
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "spanNulls": false,
+            "showPoints": "never"
+          },
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Anomalie"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              },
+              {
+                "id": "custom.pointSize",
+                "value": 6
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "always"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "timescaledb-uid"
+          },
+          "rawQuery": true,
+          "format": "time_series",
+          "refId": "A",
+          "rawSql": "SELECT\n  r.ts AS time,\n  r.eau_glacee_debit_m3h                                                         AS \"EG Débit (m³/h)\",\n  CASE WHEN a.stat_anomaly AND 'eau_glacee_debit_m3h' = ANY(a.flagged_features)\n       THEN r.eau_glacee_debit_m3h END                                           AS \"Anomalie\"\nFROM cogen_readings r\nLEFT JOIN cogen_anomaly_scores a ON a.ts = r.ts AND a.machine_id = r.machine_id\nWHERE r.machine_id = '$machine_id'\n  AND $__timeFilter(r.ts)\nORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 123,
+      "type": "timeseries",
+      "title": "Capteur vs Anomalie — Vitesse Moteur (RPM)",
+      "description": "Vitesse de rotation moteur brute avec points d'anomalie en rouge.",
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 161
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "spanNulls": false,
+            "showPoints": "never"
+          },
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Anomalie"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              },
+              {
+                "id": "custom.pointSize",
+                "value": 6
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "always"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "timescaledb-uid"
+          },
+          "rawQuery": true,
+          "format": "time_series",
+          "refId": "A",
+          "rawSql": "SELECT\n  r.ts AS time,\n  r.vitesse_rpm                                                         AS \"Vitesse (RPM)\",\n  CASE WHEN a.stat_anomaly AND 'vitesse_rpm' = ANY(a.flagged_features)\n       THEN r.vitesse_rpm END                                           AS \"Anomalie\"\nFROM cogen_readings r\nLEFT JOIN cogen_anomaly_scores a ON a.ts = r.ts AND a.machine_id = r.machine_id\nWHERE r.machine_id = '$machine_id'\n  AND $__timeFilter(r.ts)\nORDER BY 1"
+        }
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 170
+      },
+      "id": 130,
+      "title": "CO2 — Émissions Estimées & Prévisions",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 400
+              },
+              {
+                "color": "red",
+                "value": 650
+              }
+            ]
+          },
+          "unit": "short",
+          "decimals": 1,
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 171
+      },
+      "id": 131,
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "timescaledb-uid"
+          },
+          "rawQuery": true,
+          "rawSql": "SELECT ts AS \"time\", ROUND((gaz_debit_nm3h * 1.96)::numeric, 1) AS \"CO2 Estimé (kg/h)\" FROM cogen_readings WHERE machine_id = '$machine_id' AND gaz_debit_nm3h IS NOT NULL ORDER BY ts DESC LIMIT 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "title": "CO2 Estimé — Dernière Lecture (kg/h)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 400
+              },
+              {
+                "color": "red",
+                "value": 650
+              }
+            ]
+          },
+          "unit": "short",
+          "decimals": 1,
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 171
+      },
+      "id": 132,
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "timescaledb-uid"
+          },
+          "rawQuery": true,
+          "rawSql": "SELECT forecast_ts AS \"time\", ROUND(yhat::numeric, 1) AS \"ARIMA Prévision (kg/h)\" FROM cogen_forecasts WHERE machine_id = '$machine_id' AND model_name = 'arima' AND generated_at = ( SELECT MAX(generated_at) FROM cogen_forecasts WHERE machine_id = '$machine_id' AND model_name = 'arima' ) ORDER BY forecast_ts ASC LIMIT 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "title": "ARIMA Court Terme — Step 1/10 (kg/h)",
+      "type": "stat",
+      "description": "Prochaine prédiction ARIMA (step_01) — modèle sélectionné par backtesting CV 3-fold"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "purple",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 400
+              },
+              {
+                "color": "red",
+                "value": 650
+              }
+            ]
+          },
+          "unit": "short",
+          "decimals": 1,
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 171
+      },
+      "id": 133,
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "timescaledb-uid"
+          },
+          "rawQuery": true,
+          "rawSql": "SELECT forecast_ts AS \"time\", ROUND(yhat::numeric, 1) AS \"PolyReg J+1 (kg/h)\" FROM cogen_forecasts WHERE machine_id = '$machine_id' AND model_name = 'polyreg' AND series_grain = 'day' AND generated_at = ( SELECT MAX(generated_at) FROM cogen_forecasts WHERE machine_id = '$machine_id' AND model_name = 'polyreg' ) ORDER BY forecast_ts ASC LIMIT 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "title": "Prévision Long Terme — PolyReg J+1 (kg/h)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "purple",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 400
+              },
+              {
+                "color": "red",
+                "value": 650
+              }
+            ]
+          },
+          "unit": "short",
+          "decimals": 1,
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 171
+      },
+      "id": 134,
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "timescaledb-uid"
+          },
+          "rawQuery": true,
+          "rawSql": "SELECT forecast_ts AS \"time\", ROUND(yhat::numeric, 1) AS \"PolyReg J+14 (kg/h)\" FROM cogen_forecasts WHERE machine_id = '$machine_id' AND model_name = 'polyreg' AND series_grain = 'day' AND generated_at = ( SELECT MAX(generated_at) FROM cogen_forecasts WHERE machine_id = '$machine_id' AND model_name = 'polyreg' ) ORDER BY forecast_ts DESC LIMIT 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "title": "Prévision Long Terme — PolyReg J+14 (kg/h)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "description": "Taux CO2 réel (mesures) superposé aux 10 prévisions ARIMA sélectionnées par CV. La bande de confiance s'élargit avec l'horizon.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "spanNulls": false,
+            "showPoints": "never"
+          },
+          "unit": "short",
+          "decimals": 1
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ARIMA (kg/h)"
+            },
+            "properties": [
+              {
+                "id": "custom.showPoints",
+                "value": "always"
+              },
+              {
+                "id": "custom.pointSize",
+                "value": 10
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ARIMA Inf. (kg/h)"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    4,
+                    4
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "semi-dark-red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ARIMA Sup. (kg/h)"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    4,
+                    4
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "semi-dark-red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 175
+      },
+      "id": 135,
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "timescaledb-uid"
+          },
+          "rawQuery": true,
+          "rawSql": "SELECT $__timeGroup(ts, $__interval) AS \"time\", ROUND(AVG(gaz_debit_nm3h * 1.96)::numeric, 1) AS \"CO2 Estimé (kg/h)\" FROM cogen_readings WHERE machine_id = '$machine_id' AND $__timeFilter(ts) AND gaz_debit_nm3h IS NOT NULL GROUP BY 1 ORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "timescaledb-uid"
+          },
+          "rawQuery": true,
+          "rawSql": "SELECT forecast_ts AS \"time\", ROUND(yhat::numeric, 1) AS \"ARIMA (kg/h)\", ROUND(yhat_lower::numeric, 1) AS \"ARIMA Inf. (kg/h)\", ROUND(yhat_upper::numeric, 1) AS \"ARIMA Sup. (kg/h)\" FROM cogen_forecasts WHERE machine_id = '$machine_id' AND model_name = 'arima' AND generated_at = ( SELECT MAX(generated_at) FROM cogen_forecasts WHERE machine_id = '$machine_id' AND model_name = 'arima' ) ORDER BY forecast_ts ASC",
+          "format": "time_series",
+          "refId": "B"
+        }
+      ],
+      "title": "CO2 Estimé Historique + Prévisions ARIMA 10 Pas (kg/h)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "timescaledb-uid"
+      },
+      "description": "Prévision PolyReg sur 14 jours — bande de confiance à 95 %.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "spanNulls": false,
+            "showPoints": "always",
+            "pointSize": 6
+          },
+          "unit": "short",
+          "decimals": 1
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Borne Inf. (kg/h)"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    3
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "never"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "semi-dark-purple"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Borne Sup. (kg/h)"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    3
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "never"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "semi-dark-purple"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Prévision (kg/h)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CO2 Réel (kg/h)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "auto"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 175
+      },
+      "id": 136,
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "timescaledb-uid"
+          },
+          "rawQuery": true,
+          "rawSql": "SELECT forecast_ts AS \"time\", ROUND(yhat::numeric, 1) AS \"Prévision (kg/h)\", ROUND(yhat_lower::numeric, 1) AS \"Borne Inf. (kg/h)\", ROUND(yhat_upper::numeric, 1) AS \"Borne Sup. (kg/h)\" FROM cogen_forecasts WHERE machine_id = '$machine_id' AND model_name = 'polyreg' AND series_grain = 'day' AND generated_at = ( SELECT MAX(generated_at) FROM cogen_forecasts WHERE machine_id = '$machine_id' AND model_name = 'polyreg' ) ORDER BY forecast_ts ASC",
+          "format": "time_series",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "timescaledb-uid"
+          },
+          "rawQuery": true,
+          "rawSql": "SELECT date_trunc('day', ts) AS \"time\", ROUND(AVG(gaz_debit_nm3h * 1.96)::numeric, 1) AS \"CO2 Réel (kg/h)\" FROM cogen_readings WHERE machine_id = '$machine_id' AND ts >= NOW() - INTERVAL '30 days' AND ts < NOW() AND gaz_debit_nm3h IS NOT NULL GROUP BY 1 ORDER BY 1",
+          "format": "time_series",
+          "refId": "B"
+        }
+      ],
+      "title": "Prévisions PolyReg — 14 Jours (kg/h)",
+      "type": "timeseries"
+    }
+  ]
+}
