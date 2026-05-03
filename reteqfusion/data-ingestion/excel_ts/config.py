@@ -13,7 +13,10 @@ DB_NAME: str = os.getenv("TIMESCALEDB_DB", "reteq")
 DB_USER: str = os.getenv("TIMESCALEDB_USER", "reteq")
 DB_PASS: str = os.getenv("TIMESCALEDB_PASS", "reteqpass")
 
-DSN = "dbname=postgres user=postgres password=postgres host=localhost port=5432"
+DSN = (
+    f"dbname={DB_NAME} user={DB_USER} password={DB_PASS} "
+    f"host={DB_HOST} port={DB_PORT}"
+)
 
 # Audit output directory (relative to this file)
 AUDIT_DIR: Path = Path(__file__).parent / "audit"

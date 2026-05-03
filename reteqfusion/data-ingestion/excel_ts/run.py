@@ -18,6 +18,7 @@ import logging
 import sys
 from pathlib import Path
 
+import db_setup
 import pipeline
 
 logging.basicConfig(
@@ -72,6 +73,10 @@ def _dry_run(path: Path) -> None:
 
 def main() -> None:
     args = _parse_args()
+
+    if not args.dry_run:
+        # Ensure cogen_readings + excel_ingestion_log tables exist before any DB work
+        db_setup.ensure_tables()
 
     if args.dry_run:
         files = (

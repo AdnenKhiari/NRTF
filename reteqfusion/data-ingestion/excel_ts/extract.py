@@ -44,15 +44,42 @@ def _parse_ts(date_val, time_val) -> datetime.datetime | None:
         pass
 
     try:
+        # ── Resolve the date part ──────────────────────────────
         if isinstance(date_val, datetime.datetime):
             d = date_val.date()
         elif isinstance(date_val, datetime.date):
             d = date_val
+        elif isinstance(date_val, str):
+            s = date_val.strip()
+            # Try DD/MM/YYYY first (most common in these reports), then ISO
+            for fmt in ("%d/%m/%Y", "%Y-%m-%d", "%d-%m-%Y", "%m/%d/%Y"):
+                try:
+                    d = datetime.datetime.strptime(s, fmt).date()
+                    break
+                except ValueError:
+                    continue
+            else:
+                return None
         else:
             return None
 
+        # ── Resolve the time part ──────────────────────────────
         if isinstance(time_val, datetime.time):
             t = time_val
+        elif isinstance(time_val, str):
+            s = time_val.strip()
+            for fmt in ("%H:%M:%S", "%H:%M"):
+                try:
+                    t = datetime.datetime.strptime(s, fmt).time()
+                    break
+                except ValueError:
+                    continue
+            else:
+                return None
+        elif isinstance(time_val, (int, float)):
+            # Excel sometimes stores time as a fractional day float
+            total_secs = round(time_val * 86400)
+            t = (datetime.datetime.min + datetime.timedelta(seconds=total_secs)).time()
         else:
             return None
 
